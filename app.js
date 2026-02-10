@@ -138,6 +138,11 @@ function selectAnswer(selectedIndex) {
         score++;
     }
     currentQuestion++;
+
+    // Save progress to Firebase so user can resume on any device
+    saveProgress();
+
+    setTimeout(() => {
     if (currentQuestion < questions.length) {
         loadQuestion();
     } else {
