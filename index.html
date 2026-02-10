@@ -4,18 +4,59 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Quiz App</title>
+    <link rel="shortcut icon" href="/images/logo-su.png" type="image/x-icon">
+    <title>Signup Page</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
     <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
-    <div id="quiz-container">
-        <h1>Quiz App</h1>
-        <div id="question-container">
-            <p>Question text</p>
+    <div id="section">
+        <div class="made">
+            <h2 class="five">Sign Up</h2>
+            <form onsubmit="signup(event)">
+                <div style="position: relative;">
+                    <input id="email" class="six" type="email" placeholder="Email" required>
+                    <i class="fa-solid fa-envelope bottle"></i>
+                </div>
+                <div style="position: relative;">
+                    <input id="password" class="seven" type="password" placeholder="Password" required>
+                    <i class="fa-solid fa-eye bottle"></i>
+                </div>
+                <div id="hero">
+                    <label class="eight">
+                        <input type="checkbox"> Remember me
+                    </label>
+                    <div class="odd">
+                        Forgot Password?
+                    </div>
+                </div>
+                <button type="submit" class="nine">Sign Up</button>
+                <p class="eleven">Already have an account? <a class="add" href="login.html"><span
+                            class="even">Login</span></a></p>
+            </form>
         </div>
     </div>
-    <script src="app.js"></script>
+
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+    <script src="firebase-config.js"></script>
+
+    <script>
+        function signup(e) {
+            e.preventDefault();
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            auth.createUserWithEmailAndPassword(email, password)
+                .then(() => {
+                    alert("Account Created Successfully!");
+                    window.location.href = "quiz-app.html";
+                })
+                .catch(err => alert(err.message));
+        }
+    </script>
 </body>
 
 </html>

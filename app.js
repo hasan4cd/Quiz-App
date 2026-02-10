@@ -1,161 +1,181 @@
 let currentQuestion = 0;
 let score = 0;
-const questions = [
-    {
-        question: "Q1. Which file extension is used for HTML files?",
-        options: ["a) .css", "b) .js", "c) .html", "d) .php"],
-        answer: 2
-    },
-    {
-        question: "Q2. Which tag is used for the largest heading?",
-        options: ["a) <h1>", "b) <h2>", "c) <h3>", "d) <h4>"],
-        answer: 0
-    },
-    {
-        question: "Q3. Which tag is used to create a paragraph?",
-        options: ["a) <p>", "b) <div>", "c) <span>", "d) <h1>"],
-        answer: 0
-    },
-    {
-        question: "Q4. Which tag is used to display an image?",
-        options: ["a) <img>", "b) <image>", "c) <pic>", "d) <src>"],
-        answer: 0
-    },
-    {
-        question: "Q5. Which tag is used to create a line break?",
-        options: ["a) <br>", "b) <hr>", "c) <line>", "d) <break>"],
-        answer: 0
-    },
-    {
-        question: "Q6. Which tag contains meta information about the document?",
-        options: ["a) <meta>", "b) <body>", "c) <head>", "d) <title>"],
-        answer: 2
-    },
-    {
-        question: "Q7. Which CSS property is used to change text color?",
-        options: ["a) color", "b) background-color", "c) font-size", "d) text-decoration"],
-        answer: 0
-    },
-    {
-        question: "Q8. How do you select a class named 'item'?",
-        options: ["a) .item", "b) #item", "c) item", "d) class=item"],
-        answer: 0
-    },
-    {
-        question: "Q9. Which CSS property is used to make text bold?",
-        options: ["a) font-weight", "b) font-style", "c) text-decoration", "d) text-transform"],
-        answer: 0
-    },
-    {
-        question: "Q10. Which CSS property is used to center text?",
-        options: ["a) text-align", "b) font-weight", "c) text-decoration", "d) text-transform"],
-        answer: 0
-    },
-    {
-        question: "Q11. Which CSS property is used to make text italic?",
-        options: ["a) font-weight", "b) font-style", "c) text-decoration", "d) text-transform"],
-        answer: 1
-    },
-    {
-        question: "Q12. Which CSS property is used to underline text?",
-        options: ["a) font-weight", "b) font-style", "c) text-decoration", "d) text-transform"],
-        answer: 2
-    },
-    {
-        question: "Q13. Which CSS property is used to capitalize text?",
-        options: ["a) font-weight", "b) font-style", "c) text-decoration", "d) text-transform"],
-        answer: 3
-    },
-    {
-        question: "Q14. Which property is used to add space outside an element?",
-        options: ["a) margin", "b) padding", "c) border", "d) width"],
-        answer: 0
-    },
-    {
-        question: "Q15. Which property is used to add space inside an element?",
-        options: ["a) margin", "b) padding", "c) border", "d) width"],
-        answer: 1
-    },
-    {
-        question: "Q16. Which tag is used to create a table row?",
-        options: ["a) <tr>", "b) <td>", "c) <th>", "d) <table>"],
-        answer: 0
-    },
-    {
-        question: "Q17. Which tag is used to create an ordered list?",
-        options: ["a) <ol>", "b) <ul>", "c) <li>", "d) <list>"],
-        answer: 0
-    },
-    {
-        question: "Q18. Which tag is used to create a hyperlink?",
-        options: ["a) <a>", "b) <link>", "c) <href>", "d) <url>"],
-        answer: 0
-    },
-    {
-        question: "Q19. Which tag is used to define the document title?",
-        options: ["a) <title>", "b) <head>", "c) <meta>", "d) <header>"],
-        answer: 0
-    },
-    {
-        question: "Q20. Which tag is used to create a division or section?",
-        options: ["a) <div>", "b) <span>", "c) <section>", "d) <article>"],
-        answer: 0
-    }
-];
-function loadQuestion() {
-    const questionContainer = document.getElementById('question-container');
-    questionContainer.innerHTML = '';
-    questionContainer.style.width = "100%";
-    const questionData = questions[currentQuestion];
-    const questionElement = document.createElement('h2');
-    questionElement.textContent = questionData.question;
-    questionElement.style.backgroundColor = "#f0f0f0";
-    questionElement.style.padding = "10px";
-    questionElement.style.borderRadius = "5px";
-    questionElement.style.width = "100%";
-    questionElement.style.margin = "10px 0";
+let user = null;
+let questions = []; // Database se ayenge
 
-    questionContainer.appendChild(questionElement);
-    questionData.options.forEach((option, index) => {
-        const button = document.createElement('button');
-        button.textContent = option;
-        button.style.height = "40px";
-        button.style.width = "100%";
-        button.style.margin = "10px 0";
-        button.style.padding = "10px 10px";
-        button.style.fontSize = "18px";
-        button.style.border = "none";
-        button.style.borderRadius = "5px";
-        button.style.textAlign = "left";
-        button.style.cursor = "pointer";
-        button.onclick = () => selectAnswer(index);
-        questionContainer.appendChild(button);
-    });
-}
-function selectAnswer(selectedIndex) {
-    const questionData = questions[currentQuestion];
-    if (selectedIndex === questionData.answer) {
-        score++;
+// 1. Auth State Listener
+auth.onAuthStateChanged(async (u) => {
+    if (u) {
+        user = u;
+        console.log("Logged in:", user.email);
+        await fetchQuestions(); // Pehlay questions load karem
+        checkProgress();        // Phir saved progress check karein
+    } else {
+        if (!window.location.href.includes("login.html") && !window.location.href.includes("index.html")) {
+            window.location.href = "login.html";
+        }
     }
+});
+
+// 2. Fetch Questions from Realtime Database
+async function fetchQuestions() {
+    try {
+        const snapshot = await db.ref("questions").once("value");
+        const data = snapshot.val();
+        if (data) {
+            // Data array format me ho ya object format me, handle kar lega
+            questions = Array.isArray(data) ? data : Object.values(data);
+            console.log("Questions successfully loaded from Database.");
+        } else {
+            console.error("Database me koi questions nahi mile! Pehlay data upload karein.");
+            document.getElementById("question-container").innerHTML = `
+                <div style="text-align: center; color: #e74c3c;">
+                    <h3>Questions not found!</h3>
+                    <p>Please upload your data to Firebase first.</p>
+                </div>`;
+        }
+    } catch (error) {
+        console.error("Error fetching questions:", error);
+    }
+}
+
+// 3. Check saved progress in Realtime DB
+async function checkProgress() {
+    try {
+        const snapshot = await db.ref(`users/${user.uid}/progress`).once("value");
+        const progress = snapshot.val();
+        if (progress) {
+            currentQuestion = progress.currentQuestion || 0;
+            score = progress.score || 0;
+            console.log("Resuming progress from Question:", currentQuestion + 1);
+        }
+        loadQuestion();
+    } catch (err) {
+        console.error("Progress error:", err);
+        loadQuestion();
+    }
+}
+
+// 4. Save current progress to Realtime DB
+async function saveProgress() {
+    if (user && currentQuestion < questions.length) {
+        try {
+            await db.ref(`users/${user.uid}/progress`).set({
+                currentQuestion: currentQuestion,
+                score: score
+            });
+        } catch (err) {
+            console.error("Save progress error:", err);
+        }
+    }
+}
+
+// 5. Clear progress
+async function clearProgress() {
+    if (user) {
+        await db.ref(`users/${user.uid}/progress`).remove();
+    }
+}
+
+// 6. Load Question UI
+function loadQuestion() {
+    const container = document.getElementById("question-container");
+    if (!container || questions.length === 0) return;
+    container.innerHTML = "";
+
+    const q = questions[currentQuestion];
+    if (!q) {
+        showResults();
+        return;
+    }
+
+    const h2 = document.createElement("h2");
+    h2.innerText = q.question;
+    container.appendChild(h2);
+
+    const optionsDiv = document.createElement("div");
+    optionsDiv.style.display = "flex";
+    optionsDiv.style.flexDirection = "column";
+    optionsDiv.style.gap = "10px";
+    optionsDiv.style.width = "100%";
+
+    q.options.forEach((opt, index) => {
+        const btn = document.createElement("button");
+        btn.innerText = opt;
+        btn.onclick = () => selectAnswer(index);
+        optionsDiv.appendChild(btn);
+    });
+    container.appendChild(optionsDiv);
+}
+
+// 7. Handle Answer selection
+function selectAnswer(index) {
+    const buttons = document.querySelectorAll("#question-container button");
+    const correctIndex = questions[currentQuestion].answer;
+
+    buttons.forEach((btn, i) => {
+        btn.disabled = true;
+        if (i === correctIndex) {
+            btn.style.background = "#2ecc71";
+            btn.style.color = "white";
+        } else if (i === index) {
+            btn.style.background = "#e74c3c";
+            btn.style.color = "white";
+        }
+    });
+
+    if (index === correctIndex) score++;
     currentQuestion++;
 
-    // Save progress to Firebase so user can resume on any device
-    saveProgress();
+    saveProgress(); // Sync progress to database
 
     setTimeout(() => {
-    if (currentQuestion < questions.length) {
-        loadQuestion();
-    } else {
-        showResults();
+        if (currentQuestion < questions.length) {
+            loadQuestion();
+        } else {
+            showResults();
+            saveResult();
+            clearProgress();
+        }
+    }, 1000);
+}
+
+// 8. Result Display
+function showResults() {
+    const container = document.getElementById("question-container");
+    if (container) {
+        container.innerHTML = `
+            <div style="text-align: center; padding: 40px 0;">
+                <h3 style="font-size: 40px; color: blueviolet; margin-bottom: 20px;">Quiz Completed!</h3>
+                <p style="font-size: 24px; margin-bottom: 30px;">Your score: <b>${score} / ${questions.length}</b></p>
+                <button onclick="restartQuiz()" style="width: auto; padding: 12px 30px; background: #3498db; color: white; border: none; border-radius: 8px; cursor: pointer;">Restart Quiz</button>
+            </div>
+        `;
     }
 }
-function showResults() {
-    const questionContainer = document.getElementById('question-container');
-    questionContainer.innerHTML = `<h3>Your score: ${score} out of ${questions.length}</h3>`;
-    const h3 = questionContainer.querySelector('h3');
-    h3.style.textAlign = "center";
-    h3.style.marginBottom = "150px";
-    h3.style.fontSize = "40px";
-    h3.style.color = "blueviolet";
+
+function restartQuiz() {
+    currentQuestion = 0;
+    score = 0;
+    clearProgress();
+    loadQuestion();
 }
-window.onload = loadQuestion;
+
+async function saveResult() {
+    if (!user) return;
+    try {
+        await db.ref("results").push({
+            uid: user.uid,
+            email: user.email,
+            score: score,
+            total: questions.length,
+            time: new Date().toISOString()
+        });
+    } catch (error) {
+        console.error("Result save error:", error);
+    }
+}
+
+function logout() {
+    auth.signOut().then(() => window.location.href = "login.html");
+}
